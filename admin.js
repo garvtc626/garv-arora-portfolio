@@ -416,37 +416,140 @@ async function deleteMessage(contactId) {
 // 12. EDIT MESSAGE
 // ==========================================
 
-async function editMessage(contact) {
+// EDIT MESSAGE USING MODAL
 
-    const newName = prompt("Enter name:", contact.name);
+let editingContactId = null;
 
-    if (newName === null) return;
+function editMessage(contact) {
 
-    const newEmail = prompt("Enter email:", contact.email);
+    editingContactId = contact.id;
 
-    if (newEmail === null) return;
+    document.getElementById("edit-name").value = contact.name;
+    document.getElementById("edit-email").value = contact.email;
+    document.getElementById("edit-subject").value = contact.subject;
+    document.getElementById("edit-message").value = contact.message;
 
-    const newSubject = prompt("Enter subject:", contact.subject);
+    document.getElementById("edit-status").textContent = "";
 
-    if (newSubject === null) return;
+    document.getElementById("edit-modal").hidden = false;
 
-    const newMessage = prompt("Enter message:", contact.message);
+    document.body.style.overflow = "hidden";
 
-    if (newMessage === null) return;
+    document.getElementById("edit-name").focus();
+}
 
+
+// CLOSE EDIT MODAL
+
+function closeEditModal() {
+
+    document.getElementById("edit-modal").hidden = true;
+
+    document.body.style.overflow = "auto";
+
+    editingContactId = null;
+
+}
+
+
+// CANCEL BUTTON
+
+document.getElementById("cancel-edit").addEventListener("click", () => {
+
+    closeEditModal();
+
+});
+
+
+// CLOSE WHEN CLICKING OUTSIDE THE FORM
+
+document.getElementById("edit-modal").addEventListener("click", (event) => {
+
+    if (event.target.id === "edit-modal") {
+        closeEditModal();
+    }
+
+});
+
+
+// SAVE UPDATED MESSAGE
+
+document.getElementById("edit-form").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!editingContactId) {
+        return;
+    }
 
     const updatedContact = {
 
-        name: newName.trim(),
+        name: document.getElementById("edit-name").value.trim(),
 
-        email: newEmail.trim(),
+        email: document.getElementById("edit-email").value.trim(),
 
-        subject: newSubject.trim(),
+        subject: document.getElementById("edit-subject").value.trim(),
 
-        message: newMessage.trim()
+        message: document.getElementById("edit-message").value.trim()
 
     };
 
+    const statusElement = document.getElementById("edit-status");
+    const saveButton = document.querySelector(".save-button");
+
+    statusElement.style.color = "#2563eb";
+    statusElement.textContent = "Saving changes...";
+
+    saveButton.disabled = true;
+
+    try {
+
+        const response = await authenticatedFetch(
+            `${API_URL}/contacts/${editingContactId}`,
+            {
+                method: "PUT",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(updatedContact)
+            }
+        );
+
+        if (!response.ok) {
+
+            const errorData = await response.json();
+
+            throw new Error(errorData.detail || "Unable to update message");
+
+        }
+
+        closeEditModal();
+
+        await loadMessages();
+
+        alert("Message updated successfully!");
+
+    } catch (error) {
+
+        console.error("Update error:", error);
+
+        if (error.message !== "Session expired" &&
+            error.message !== "Authentication required") {
+
+            statusElement.style.color = "#dc2626";
+            statusElement.textContent = error.message;
+
+        }
+
+    } finally {
+
+        saveButton.disabled = false;
+
+    }
+
+});
 
     try {
 

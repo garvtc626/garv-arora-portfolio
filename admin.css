@@ -176,3 +176,117 @@ body {
     flex: 1;
     min-width: 200px;
 }
+/* EDIT MESSAGE MODAL */
+
+.edit-modal[hidden] {
+    display: none !important;
+}
+
+.edit-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.edit-modal-content {
+    background: white;
+    width: 100%;
+    max-width: 550px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.edit-modal-content h2 {
+    margin-bottom: 25px;
+    color: #1e293b;
+}
+
+#edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#edit-form label {
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+#edit-form input,
+#edit-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+#edit-form input:focus,
+#edit-form textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+#edit-form textarea {
+    resize: vertical;
+}
+
+.edit-modal-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.save-button,
+.cancel-button {
+    border: none;
+    padding: 11px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.save-button {
+    background: #2563eb;
+    color: white;
+}
+
+.save-button:hover {
+    background: #1d4ed8;
+}
+
+.cancel-button {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.cancel-button:hover {
+    background: #cbd5e1;
+}
+
+#edit-status {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    .edit-modal-content {
+        padding: 20px;
+    }
+
+    .edit-modal-buttons {
+        flex-direction: column;
+    }
+}

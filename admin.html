@@ -69,6 +69,71 @@
 
     </main>
 
+      <!-- EDIT MESSAGE MODAL -->
+    <div id="edit-modal" class="edit-modal" hidden>
+
+        <div class="edit-modal-content">
+
+            <h2>Edit Contact Message</h2>
+
+            <form id="edit-form">
+
+                <label for="edit-name">Name</label>
+                <input
+                    type="text"
+                    id="edit-name"
+                    minlength="2"
+                    maxlength="50"
+                    required
+                >
+
+                <label for="edit-email">Email</label>
+                <input
+                    type="email"
+                    id="edit-email"
+                    required
+                >
+
+                <label for="edit-subject">Subject</label>
+                <input
+                    type="text"
+                    id="edit-subject"
+                    minlength="3"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="edit-message">Message</label>
+                <textarea
+                    id="edit-message"
+                    minlength="10"
+                    maxlength="1000"
+                    rows="5"
+                    required
+                ></textarea>
+
+                <p id="edit-status"></p>
+
+                <div class="edit-modal-buttons">
+                    <button type="submit" class="save-button">
+                        Save Changes
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancel-edit"
+                        class="cancel-button"
+                    >
+                        Cancel
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
     <script src="admin.js"></script>
 
 </body>
