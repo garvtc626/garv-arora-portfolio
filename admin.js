@@ -27,7 +27,6 @@ async function authenticatedFetch(url, options = {}) {
 
     const response = await fetch(url, {
         ...options,
-
         headers: {
             ...options.headers,
             "Authorization": `Bearer ${token}`
@@ -71,12 +70,26 @@ const sortOrder =
 const logoutButton =
     document.getElementById("logout-button");
 
+// Modal elements
+const editModal = document.getElementById("edit-modal");
+const editForm = document.getElementById("edit-form");
+const cancelEditButton = document.getElementById("cancel-edit");
+
+const editName = document.getElementById("edit-name");
+const editEmail = document.getElementById("edit-email");
+const editSubject = document.getElementById("edit-subject");
+const editMessage = document.getElementById("edit-message");
+
+const editStatus = document.getElementById("edit-status");
+const saveButton = document.querySelector(".save-button");
+
 
 // ==========================================
 // 4. STORE ALL CONTACT MESSAGES
 // ==========================================
 
 let allMessages = [];
+let editingContactId = null;
 
 
 // ==========================================
@@ -86,6 +99,8 @@ let allMessages = [];
 async function loadMessages() {
 
     try {
+
+        messagesContainer.textContent = "Loading messages...";
 
         const response = await authenticatedFetch(
             `${API_URL}/contacts`
@@ -97,31 +112,26 @@ async function loadMessages() {
 
         const data = await response.json();
 
-        // Store messages in our array
-        allMessages = data.contacts;
+        allMessages = data.contacts || [];
 
-        // Update total message count
-        totalMessagesElement.textContent = data.total;
+        totalMessagesElement.textContent = data.total ?? allMessages.length;
 
-        // Generate subject filter options
         updateSubjectFilter();
 
-        // Display messages
         renderMessages();
 
     } catch (error) {
 
-        console.error("Error:", error);
+        console.error("Error loading messages:", error);
 
-        if (error.message !== "Session expired" &&
-            error.message !== "Authentication required") {
-
+        if (
+            error.message !== "Session expired" &&
+            error.message !== "Authentication required"
+        ) {
             messagesContainer.textContent =
-                "Unable to load messages. Check your backend.";
+                "Unable to load messages. Please try again later.";
         }
-
     }
-
 }
 
 
@@ -133,17 +143,14 @@ function updateSubjectFilter() {
 
     const previousSubject = subjectFilter.value;
 
-    // Find unique subjects
     const subjects = [
         ...new Set(
             allMessages.map(contact => contact.subject)
         )
     ];
 
-    // Clear existing options
     subjectFilter.innerHTML = "";
 
-    // Add default option
     const defaultOption = document.createElement("option");
 
     defaultOption.value = "all";
@@ -151,7 +158,6 @@ function updateSubjectFilter() {
 
     subjectFilter.appendChild(defaultOption);
 
-    // Add unique subjects
     subjects.forEach(subject => {
 
         const option = document.createElement("option");
@@ -163,11 +169,9 @@ function updateSubjectFilter() {
 
     });
 
-    // Preserve previous selection
     if (subjects.includes(previousSubject)) {
         subjectFilter.value = previousSubject;
     }
-
 }
 
 
@@ -177,21 +181,17 @@ function updateSubjectFilter() {
 
 function renderMessages() {
 
-    // Read search input
-    const searchText = searchInput.value
-        .trim()
-        .toLowerCase();
+    const searchText = searchInput.value.trim().toLowerCase();
 
-    // Read selected subject
     const selectedSubject = subjectFilter.value;
 
-    // Read selected sorting order
     const selectedSort = sortOrder.value;
 
-    // Create a copy of all messages
     let displayedMessages = [...allMessages];
 
+
     // SEARCH BY NAME OR EMAIL
+
     if (searchText !== "") {
 
         displayedMessages = displayedMessages.filter(contact => {
@@ -205,7 +205,9 @@ function renderMessages() {
 
     }
 
+
     // FILTER BY SUBJECT
+
     if (selectedSubject !== "all") {
 
         displayedMessages = displayedMessages.filter(contact => {
@@ -216,7 +218,9 @@ function renderMessages() {
 
     }
 
+
     // SORT BY DATE
+
     displayedMessages.sort((a, b) => {
 
         const dateA = new Date(a.created_at).getTime();
@@ -230,10 +234,14 @@ function renderMessages() {
 
     });
 
-    // Clear previous messages
+
+    // CLEAR PREVIOUS MESSAGES
+
     messagesContainer.innerHTML = "";
 
-    // No matching messages
+
+    // CHECK IF MESSAGES EXIST
+
     if (displayedMessages.length === 0) {
 
         messagesContainer.textContent =
@@ -243,7 +251,9 @@ function renderMessages() {
 
     }
 
+
     // DISPLAY EACH MESSAGE
+
     displayedMessages.forEach(contact => {
 
         const messageCard = document.createElement("div");
@@ -251,38 +261,45 @@ function renderMessages() {
         messageCard.className = "message-card";
 
 
-        // Name
+        // NAME
+
         const name = document.createElement("h3");
 
         name.textContent = contact.name;
 
 
-        // Email
+        // EMAIL
+
         const email = document.createElement("p");
 
         email.textContent = "Email: " + contact.email;
 
 
-        // Subject
+        // SUBJECT
+
         const subject = document.createElement("p");
 
         subject.textContent = "Subject: " + contact.subject;
 
 
-        // Message
+        // MESSAGE
+
         const message = document.createElement("p");
 
         message.textContent = "Message: " + contact.message;
 
 
-        // Date
+        // DATE
+
         const date = document.createElement("p");
 
-        date.textContent = "Received: " +
+        date.textContent =
+            "Received: " +
             new Date(contact.created_at).toLocaleString();
 
 
         // EDIT BUTTON
+
         const editButton = document.createElement("button");
 
         editButton.textContent = "Edit";
@@ -291,12 +308,13 @@ function renderMessages() {
 
         editButton.addEventListener("click", () => {
 
-            editMessage(contact);
+            editContact(contact);
 
         });
 
 
         // DELETE BUTTON
+
         const deleteButton = document.createElement("button");
 
         deleteButton.textContent = "Delete";
@@ -310,23 +328,19 @@ function renderMessages() {
         });
 
 
-        // ADD ELEMENTS TO MESSAGE CARD
+        // ADD ELEMENTS TO CARD
+
         messageCard.appendChild(name);
-
         messageCard.appendChild(email);
-
         messageCard.appendChild(subject);
-
         messageCard.appendChild(message);
-
         messageCard.appendChild(date);
-
         messageCard.appendChild(editButton);
-
         messageCard.appendChild(deleteButton);
 
 
         // ADD CARD TO PAGE
+
         messagesContainer.appendChild(messageCard);
 
     });
@@ -338,7 +352,7 @@ function renderMessages() {
 // 8. SEARCH EVENT
 // ==========================================
 
-searchInput.addEventListener("input", function() {
+searchInput.addEventListener("input", () => {
 
     renderMessages();
 
@@ -349,7 +363,7 @@ searchInput.addEventListener("input", function() {
 // 9. SUBJECT FILTER EVENT
 // ==========================================
 
-subjectFilter.addEventListener("change", function() {
+subjectFilter.addEventListener("change", () => {
 
     renderMessages();
 
@@ -360,7 +374,7 @@ subjectFilter.addEventListener("change", function() {
 // 10. SORT EVENT
 // ==========================================
 
-sortOrder.addEventListener("change", function() {
+sortOrder.addEventListener("change", () => {
 
     renderMessages();
 
@@ -396,14 +410,16 @@ async function deleteMessage(contactId) {
 
         alert("Message deleted successfully!");
 
-        // Reload messages from backend
         await loadMessages();
 
     } catch (error) {
 
         console.error("Delete error:", error);
 
-        if (error.message !== "Session expired") {
+        if (
+            error.message !== "Session expired" &&
+            error.message !== "Authentication required"
+        ) {
             alert(error.message);
         }
 
@@ -413,37 +429,36 @@ async function deleteMessage(contactId) {
 
 
 // ==========================================
-// 12. EDIT MESSAGE
+// 12. OPEN EDIT MODAL
 // ==========================================
 
-// EDIT MESSAGE USING MODAL
-
-let editingContactId = null;
-
-function editMessage(contact) {
+function editContact(contact) {
 
     editingContactId = contact.id;
 
-    document.getElementById("edit-name").value = contact.name;
-    document.getElementById("edit-email").value = contact.email;
-    document.getElementById("edit-subject").value = contact.subject;
-    document.getElementById("edit-message").value = contact.message;
+    editName.value = contact.name;
+    editEmail.value = contact.email;
+    editSubject.value = contact.subject;
+    editMessage.value = contact.message;
 
-    document.getElementById("edit-status").textContent = "";
+    editStatus.textContent = "";
 
-    document.getElementById("edit-modal").hidden = false;
+    editModal.hidden = false;
 
     document.body.style.overflow = "hidden";
 
-    document.getElementById("edit-name").focus();
+    editName.focus();
+
 }
 
 
-// CLOSE EDIT MODAL
+// ==========================================
+// 13. CLOSE EDIT MODAL
+// ==========================================
 
 function closeEditModal() {
 
-    document.getElementById("edit-modal").hidden = true;
+    editModal.hidden = true;
 
     document.body.style.overflow = "auto";
 
@@ -454,27 +469,31 @@ function closeEditModal() {
 
 // CANCEL BUTTON
 
-document.getElementById("cancel-edit").addEventListener("click", () => {
+cancelEditButton.addEventListener("click", () => {
 
     closeEditModal();
 
 });
 
 
-// CLOSE WHEN CLICKING OUTSIDE THE FORM
+// CLOSE WHEN CLICKING OUTSIDE THE MODAL
 
-document.getElementById("edit-modal").addEventListener("click", (event) => {
+editModal.addEventListener("click", (event) => {
 
-    if (event.target.id === "edit-modal") {
+    if (event.target === editModal) {
+
         closeEditModal();
+
     }
 
 });
 
 
-// SAVE UPDATED MESSAGE
+// ==========================================
+// 14. SAVE UPDATED MESSAGE
+// ==========================================
 
-document.getElementById("edit-form").addEventListener("submit", async function(event) {
+editForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
@@ -484,21 +503,19 @@ document.getElementById("edit-form").addEventListener("submit", async function(e
 
     const updatedContact = {
 
-        name: document.getElementById("edit-name").value.trim(),
+        name: editName.value.trim(),
 
-        email: document.getElementById("edit-email").value.trim(),
+        email: editEmail.value.trim(),
 
-        subject: document.getElementById("edit-subject").value.trim(),
+        subject: editSubject.value.trim(),
 
-        message: document.getElementById("edit-message").value.trim()
+        message: editMessage.value.trim()
 
     };
 
-    const statusElement = document.getElementById("edit-status");
-    const saveButton = document.querySelector(".save-button");
+    editStatus.style.color = "#2563eb";
 
-    statusElement.style.color = "#2563eb";
-    statusElement.textContent = "Saving changes...";
+    editStatus.textContent = "Saving changes...";
 
     saveButton.disabled = true;
 
@@ -521,7 +538,9 @@ document.getElementById("edit-form").addEventListener("submit", async function(e
 
             const errorData = await response.json();
 
-            throw new Error(errorData.detail || "Unable to update message");
+            throw new Error(
+                errorData.detail || "Unable to update message"
+            );
 
         }
 
@@ -535,11 +554,14 @@ document.getElementById("edit-form").addEventListener("submit", async function(e
 
         console.error("Update error:", error);
 
-        if (error.message !== "Session expired" &&
-            error.message !== "Authentication required") {
+        if (
+            error.message !== "Session expired" &&
+            error.message !== "Authentication required"
+        ) {
 
-            statusElement.style.color = "#dc2626";
-            statusElement.textContent = error.message;
+            editStatus.style.color = "#dc2626";
+
+            editStatus.textContent = error.message;
 
         }
 
@@ -551,70 +573,24 @@ document.getElementById("edit-form").addEventListener("submit", async function(e
 
 });
 
-    try {
 
-        const response = await authenticatedFetch(
-            `${API_URL}/contacts/${contact.id}`,
-            {
-                method: "PUT",
+// ==========================================
+// 15. LOGOUT
+// ==========================================
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+logoutButton.addEventListener("click", () => {
 
-                body: JSON.stringify(updatedContact)
-            }
-        );
+    sessionStorage.removeItem("adminToken");
 
-        if (!response.ok) {
+    alert("You have been logged out successfully!");
 
-            const errorData = await response.json();
+    window.location.href = "login.html";
 
-            throw new Error(
-                errorData.detail || "Update failed"
-            );
-
-        }
-
-        alert("Message updated successfully!");
-
-        // Reload messages from backend
-        await loadMessages();
-
-    } catch (error) {
-
-        console.error("Update error:", error);
-
-        if (error.message !== "Session expired") {
-            alert(error.message);
-        }
-
-    }
-
-}
+});
 
 
 // ==========================================
-// 13. LOGOUT
-// ==========================================
-
-if (logoutButton) {
-
-    logoutButton.addEventListener("click", function() {
-
-        sessionStorage.removeItem("adminToken");
-
-        alert("You have been logged out successfully!");
-
-        window.location.href = "login.html";
-
-    });
-
-}
-
-
-// ==========================================
-// 14. LOAD MESSAGES WHEN PAGE OPENS
+// 16. LOAD MESSAGES WHEN PAGE OPENS
 // ==========================================
 
 loadMessages();
