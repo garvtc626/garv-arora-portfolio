@@ -86,11 +86,11 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-        "https://garv-arora-portfolio-1.onrender.com"
-    ],
+allow_origins=[
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "https://garv-arora-portfolio-1.onrender.com"
+],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"]
