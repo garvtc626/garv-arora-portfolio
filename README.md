@@ -6,6 +6,25 @@ A responsive personal portfolio website built to showcase my skills, projects, e
 
 ---
 
+## Website Preview
+
+### 1. Homepage
+![Portfolio Homepage](assets/Portfolio-homepage.png)
+
+### 2. About Page
+![Portfolio About Page](assets/Portfolio-aboutpage.png)
+
+### 3. Skills Section
+![Portfolio Skills](assets/Portfolio-skills%20page.png)
+
+### 4. Projects Section
+![Portfolio Projects](assets/Portfolio-githubpage.png)
+
+### 5. Contact Section
+![Portfolio Contact](assets/Portfolio-contactpage.png)
+
+---
+
 ## About the Project
 
 This project is my personal developer portfolio. It provides information about my technical skills, academic background, projects, and contact details.
@@ -43,7 +62,12 @@ garv-arora-portfolio/
 │
 ├── assets/
 │   ├── favicon.svg
-│   └── Garv_Arora_Resume.pdf
+│   ├── Garv_Arora_Resume.pdf
+│   ├── Portfolio-homepage.png
+│   ├── Portfolio-aboutpage.png
+│   ├── Portfolio-skills page.png
+│   ├── Portfolio-githubpage.png
+│   └── Portfolio-contactpage.png
 │
 ├── backend/
 │   ├── main.py
