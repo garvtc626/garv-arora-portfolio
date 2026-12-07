@@ -9,7 +9,7 @@ if (!adminToken) {
     window.location.href = "login.html";
 }
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://garv-arora-portfolio.onrender.com";
 
 
 // ==========================================
