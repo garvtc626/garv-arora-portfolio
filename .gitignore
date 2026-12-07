@@ -1,0 +1,17 @@
+# Secrets
+/backend/.env
+.env
+
+# Python virtual environment
+/backend/venv/
+/venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Node dependencies
+node_modules/
+
+# VS Code
+.vscode/

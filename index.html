@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garv's Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Garv Arora</h1>
+
+<button id="menu-toggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false">
+    ☰
+</button>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#skills">Skills</a>
+            <a href="#projects">Projects</a>
+            <a href="#github">GitHub</a>
+            <a href="#contact">Contact</a>
+
+<a href="assets/Garv_Arora_Resume.pdf"
+   download="Garv_Arora_Resume.pdf"
+   class="resume-btn">
+    <i class="fa-solid fa-download"></i>
+    Download Resume
+</a>
+
+
+<button id="theme-toggle" onclick="toggleTheme()">
+    🌙 Dark Mode
+</button>
+
+        </nav>
+    </header>
+
+    <section id="home">
+        <h2>Hello, I am Garv!</h2>
+        <p>Welcome to my personal portfolio website.</p>
+        <button onclick="showMessage()">Say Hello</button>
+    </section>
+
+
+<section id="about">
+
+    <h2>About Me</h2>
+
+    <p class="about-intro">
+        I am a Computer Science student at VIT Vellore
+        with an interest in software development and
+        problem-solving. I enjoy learning new technologies
+        and building practical projects.
+    </p>
+
+    <div class="about-grid">
+
+        <div class="about-card">
+            <h3>🎓 Education</h3>
+            <h4>VIT Vellore</h4>
+            <p>B.Tech in Computer Science and Engineering</p>
+            <p>Second Year | Expected Graduation: 2029</p>
+            <p><strong>CGPA:</strong> 8.79</p>
+        </div>
+
+        <div class="about-card">
+            <h3>💻 Currently Learning</h3>
+            <ul>
+                <li>JavaScript</li>
+                <li>Full-Stack Development</li>
+                <li>Backend Development</li>
+                <li>Database Management</li>
+            </ul>
+        </div>
+
+        <div class="about-card">
+            <h3>🚀 My Interests</h3>
+            <ul>
+                <li>Software Development</li>
+                <li>Problem Solving</li>
+                <li>Artificial Intelligence</li>
+                <li>Building Useful Applications</li>
+            </ul>
+        </div>
+
+        <div class="about-card">
+            <h3>🤝 Activities</h3>
+            <p>
+                Associated with IEEE TEMS at VIT Vellore
+                and interested in technical activities
+                and collaborative learning.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+<section id="skills">
+
+    <h2>My Skills</h2>
+
+    <!-- Container where skills will appear -->
+ <div id="skillsContainer" class="skills-grid">
+</div>
+
+<h3 class="proficiency-heading">Technical Proficiency</h3>
+
+<div class="proficiency-list">
+
+    <div class="proficiency-item">
+        <div class="proficiency-info">
+            <span>Python</span>
+            <span>Comfortable with basics</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" style="--level: 60%"></div>
+        </div>
+    </div>
+
+    <div class="proficiency-item">
+        <div class="proficiency-info">
+            <span>Java</span>
+            <span>Comfortable with basics</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" style="--level: 60%"></div>
+        </div>
+    </div>
+
+    <div class="proficiency-item">
+        <div class="proficiency-info">
+            <span>C / C++</span>
+            <span>Comfortable with basics</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" style="--level: 60%"></div>
+        </div>
+    </div>
+
+    <div class="proficiency-item">
+        <div class="proficiency-info">
+            <span>HTML / CSS</span>
+            <span>Basic</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" style="--level: 40%"></div>
+        </div>
+    </div>
+
+    <div class="proficiency-item">
+        <div class="proficiency-info">
+            <span>JavaScript</span>
+            <span>Currently Learning</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" style="--level: 25%"></div>
+        </div>
+    </div>
+
+</div>
+
+
+    <!-- Input to add a new skill -->
+    <div class="add-skill">
+
+        <input
+            type="text"
+            id="newSkillInput"
+            placeholder="Enter a new skill"
+        >
+
+        <button id="addSkillBtn">
+            Add Skill
+        </button>
+
+    </div>
+
+</section>
+
+
+
+
+<section id="projects">
+
+    <h2>My Projects</h2>
+
+    <p class="section-description">
+        Here are some of the projects I have worked on.
+    </p>
+
+    <div class="project-list">
+
+        <div class="project-card">
+
+            <h3>Fake News Detector</h3>
+
+            <p>
+                A machine learning application that analyses
+                news content and predicts whether it is fake or real.
+            </p>
+
+            <div class="tech-stack">
+                <span>Python</span>
+                <span>FastAPI</span>
+                <span>Machine Learning</span>
+                <span>MongoDB</span>
+            </div>
+
+            <p class="project-status">Completed Project</p>
+
+        </div>
+
+
+        <div class="project-card">
+
+            <h3>QoS Router</h3>
+
+            <p>
+                A network traffic prioritisation system that
+                allocates bandwidth based on traffic importance.
+            </p>
+
+            <div class="tech-stack">
+                <span>Python</span>
+                <span>FastAPI</span>
+                <span>MySQL</span>
+                <span>Data Structures</span>
+            </div>
+
+            <p class="project-status">Completed Project</p>
+
+        </div>
+
+
+        <div class="project-card">
+
+            <h3>CampusFix</h3>
+
+            <p>
+                A planned campus issue reporting platform
+                designed to help students report and track
+                maintenance problems.
+            </p>
+
+            <div class="tech-stack">
+                <span>Software Development</span>
+                <span>Web Application</span>
+            </div>
+
+            <p class="project-status">Planned Project</p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section id="github">
+
+    <h2>My GitHub Profile</h2>
+
+    <p>Explore my GitHub profile and development activity.</p>
+
+    <div id="github-card" class="github-card">
+
+        <p id="github-status">Loading GitHub profile...</p>
+
+    </div>
+
+</section>
+
+
+
+<section id="api-practice">
+
+    <h2>POST Request Practice</h2>
+
+    <p>Send sample information to a testing API.</p>
+
+    <div class="api-form">
+
+        <input
+            type="text"
+            id="apiTitle"
+            placeholder="Enter a title"
+        >
+
+        <textarea
+            id="apiBody"
+            placeholder="Enter your message"
+            rows="4"
+        ></textarea>
+
+        <button id="sendApiBtn">
+            Send Data
+        </button>
+
+        <div id="apiResponse"></div>
+
+    </div>
+
+</section>
+
+<section id="contact">
+
+    <h2>Get In Touch</h2>
+
+    <p class="contact-intro">
+        Interested in collaborating or have a question?
+        Feel free to connect with me!
+    </p>
+
+    <div class="contact-container">
+
+        <!-- Contact Information -->
+
+        <div class="contact-info">
+
+            <h3>Let's Connect</h3>
+
+            <p>
+                I am always interested in learning,
+                collaborating and exploring new opportunities.
+            </p>
+
+            <div class="contact-item">
+                <strong>Email</strong>
+                <a href="mailto:garv.arora2025@vitstudent.ac.in">
+                    garv.arora2025@vitstudent.ac.in
+                </a>
+            </div>
+
+            <div class="contact-item">
+                <strong>LinkedIn</strong>
+                <a href="https://www.linkedin.com/in/garv-arora-0269523a0/"
+                   target="_blank" rel="noopener noreferrer">
+                    Visit my LinkedIn
+                </a>
+            </div>
+
+            <div class="contact-item">
+                <strong>GitHub</strong>
+                <a href="https://github.com/garvtc626"
+                   target="_blank" rel="noopener noreferrer">
+                    Visit my GitHub
+                </a>
+            </div>
+
+        </div>
+
+
+        <!-- Contact Form -->
+
+        <div class="contact-form-container">
+
+            <h3>Send Me a Message</h3>
+
+            <form id="contactForm">
+
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Enter your name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Your Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input
+                        type="text"
+                        id="subject"
+                        placeholder="Enter subject"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Your Message</label>
+                    <textarea
+                        id="message"
+                        placeholder="Write your message"
+                        rows="5"
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit">Send Message</button>
+
+                <p id="formStatus"></p>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+<button id="backToTop" title="Back to Top">
+    ↑
+</button>
+
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>
