@@ -2,26 +2,38 @@
 import os
 from dotenv import load_dotenv
 from pymongo import MongoClient
+from pymongo.errors import PyMongoError
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_PATH = os.path.join(BASE_DIR, ".env")
 
-load_dotenv(ENV_PATH, override=True)
+# Render environment variables take priority over .env
+load_dotenv(ENV_PATH, override=False)
 
 MONGO_URL = os.getenv("MONGO_URL")
 
 if not MONGO_URL:
-    raise ValueError("MONGO_URL not found. Check your .env file!")
+    raise ValueError("MONGO_URL is missing from environment variables!")
 
 if not MONGO_URL.startswith("mongodb+srv://"):
-    raise ValueError("Your MONGO_URL is not an Atlas connection string!")
+    raise ValueError("Invalid MongoDB Atlas connection URL!")
 
-print("MongoDB connection URL loaded successfully!")
+try:
+    client = MongoClient(
+        MONGO_URL,
+        serverSelectionTimeoutMS=10000,
+        connectTimeoutMS=10000,
+        socketTimeoutMS=10000
+    )
 
-client = MongoClient(
-    MONGO_URL,
-    serverSelectionTimeoutMS=5000
-)
+    # Verify MongoDB authentication and connection
+    client.admin.command("ping")
 
-database = client["portfolio_db"]
-contacts_collection = database["contacts"]
+    print("MongoDB Atlas connected successfully!")
+
+    database = client["portfolio_db"]
+    contacts_collection = database["contacts"]
+
+except PyMongoError:
+    print("MongoDB Atlas connection failed!")
+    raise
