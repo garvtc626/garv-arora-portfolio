@@ -1,5 +1,6 @@
 
 import os
+import logging
 import jwt
 
 from datetime import datetime, timezone, timedelta
@@ -15,25 +16,84 @@ from bson import ObjectId
 
 from pydantic import BaseModel, EmailStr, Field
 from pwdlib import PasswordHash
-import logging
+
+
+# --------------------------------------------------
+# LOGGING
+# --------------------------------------------------
 
 logger = logging.getLogger("uvicorn.error")
 
-# Load environment variables FIRST
+
+# --------------------------------------------------
+# LOAD ENVIRONMENT VARIABLES
+# --------------------------------------------------
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_PATH = os.path.join(BASE_DIR, ".env")
 
 load_dotenv(ENV_PATH, override=True)
 
 
-# Import database AFTER loading .env
+# Import database after loading environment variables
 from database import contacts_collection
 
 
-# Authentication configuration
+# --------------------------------------------------
+# AUTHENTICATION CONFIGURATION
+# --------------------------------------------------
+
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
+ADMIN_PASSWORD_HASH = os.getenv("ADMIN_PASSWORD_HASH")
+SECRET_KEY = os.getenv("SECRET_KEY")
+
+if not ADMIN_USERNAME or not ADMIN_PASSWORD_HASH or not SECRET_KEY:
+    raise ValueError("Authentication settings are missing from .env")
+
+
 password_hasher = PasswordHash.recommended()
 security = HTTPBearer(auto_error=False)
 
+
+# --------------------------------------------------
+# FASTAPI APPLICATION
+# --------------------------------------------------
+
+app = FastAPI()
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "https://garv-arora-portfolio-1.onrender.com"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
+
+# --------------------------------------------------
+# PYDANTIC MODELS
+# --------------------------------------------------
+
+class ContactMessage(BaseModel):
+    name: str = Field(min_length=2, max_length=50)
+    email: EmailStr
+    subject: str = Field(min_length=3, max_length=100)
+    message: str = Field(min_length=10, max_length=1000)
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1)
+    password: str = Field(min_length=1)
+
+
+# --------------------------------------------------
+# ADMIN AUTHENTICATION
+# --------------------------------------------------
 
 def get_current_admin(
     credentials: HTTPAuthorizationCredentials = Depends(security)
@@ -73,40 +133,9 @@ def get_current_admin(
         )
 
 
-ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
-ADMIN_PASSWORD_HASH = os.getenv("ADMIN_PASSWORD_HASH")
-SECRET_KEY = os.getenv("SECRET_KEY")
-
-
-
-
-if not ADMIN_USERNAME or not ADMIN_PASSWORD_HASH or not SECRET_KEY:
-    raise ValueError("Authentication settings are missing from .env")
-
-
-app = FastAPI()
-
-app.add_middleware(
-    CORSMiddleware,
-allow_origins=[
-    "http://127.0.0.1:5500",
-    "http://localhost:5500",
-    "https://garv-arora-portfolio-1.onrender.com"
-],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"]
-)
-
-
-class ContactMessage(BaseModel):
-    name: str = Field(min_length=2, max_length=50)
-    email: EmailStr
-    subject: str = Field(min_length=3, max_length=100)
-    message: str = Field(min_length=10, max_length=1000)
-class LoginRequest(BaseModel):
-    username: str = Field(min_length=1)
-    password: str = Field(min_length=1)
+# --------------------------------------------------
+# HOME ROUTE
+# --------------------------------------------------
 
 @app.get("/")
 def home():
@@ -116,6 +145,10 @@ def home():
         "project": "Personal Portfolio"
     }
 
+
+# --------------------------------------------------
+# ABOUT ROUTE
+# --------------------------------------------------
 
 @app.get("/about")
 def about():
@@ -127,6 +160,9 @@ def about():
     }
 
 
+# --------------------------------------------------
+# CONTACT FORM SUBMISSION
+# --------------------------------------------------
 
 @app.post("/contact", status_code=status.HTTP_201_CREATED)
 def receive_contact(data: ContactMessage):
@@ -142,6 +178,11 @@ def receive_contact(data: ContactMessage):
     try:
         result = contacts_collection.insert_one(contact)
 
+        logger.info(
+            "Contact message successfully saved. ID: %s",
+            result.inserted_id
+        )
+
         return {
             "status": "success",
             "message": "Your message has been saved successfully!",
@@ -149,17 +190,27 @@ def receive_contact(data: ContactMessage):
         }
 
     except PyMongoError:
+        logger.exception("CONTACT FORM DATABASE ERROR")
+
         raise HTTPException(
             status_code=500,
             detail="Unable to save your message. Please try again later."
         )
+
+
+# --------------------------------------------------
+# GET ALL CONTACT MESSAGES
+# --------------------------------------------------
+
 @app.get("/contacts")
 def get_contacts(
     admin: str = Depends(get_current_admin)
 ):
 
     try:
-        contacts = contacts_collection.find().sort("created_at", -1).limit(50)
+        contacts = contacts_collection.find().sort(
+            "created_at", -1
+        ).limit(50)
 
         result = []
 
@@ -179,13 +230,19 @@ def get_contacts(
             "contacts": result
         }
 
-    except PyMongoError as e:
-      logger.exception("MongoDB contact submission failed: %s", e)
+    except PyMongoError:
+        logger.exception("ADMIN DASHBOARD RETRIEVAL ERROR")
 
-    raise HTTPException(
-        status_code=500,
-        detail="Unable to save your message. Please try again later."
-    )
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to retrieve contact messages."
+        )
+
+
+# --------------------------------------------------
+# UPDATE CONTACT MESSAGE
+# --------------------------------------------------
+
 @app.put("/contacts/{contact_id}")
 def update_contact(
     contact_id: str,
@@ -193,21 +250,21 @@ def update_contact(
     admin: str = Depends(get_current_admin)
 ):
 
+    if not ObjectId.is_valid(contact_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid contact ID"
+        )
+
+    updated_data = {
+        "name": data.name,
+        "email": data.email,
+        "subject": data.subject,
+        "message": data.message,
+        "created_at": datetime.now(timezone.utc)
+    }
+
     try:
-        if not ObjectId.is_valid(contact_id):
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid contact ID"
-            )
-
-        updated_data = {
-            "name": data.name,
-            "email": data.email,
-            "subject": data.subject,
-            "message": data.message,
-            "created_at": datetime.now(timezone.utc)
-        }
-
         result = contacts_collection.update_one(
             {"_id": ObjectId(contact_id)},
             {"$set": updated_data}
@@ -224,25 +281,32 @@ def update_contact(
             "message": "Contact updated successfully!"
         }
 
-    except PyMongoError as e:
-     logger.exception("MongoDB dashboard retrieval failed: %s", e)
+    except PyMongoError:
+        logger.exception("ADMIN DASHBOARD UPDATE ERROR")
 
-    raise HTTPException(
-        status_code=500,
-        detail="Unable to retrieve contact messages."
-    )
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to update contact message."
+        )
+
+
+# --------------------------------------------------
+# DELETE CONTACT MESSAGE
+# --------------------------------------------------
+
 @app.delete("/contacts/{contact_id}")
 def delete_contact(
     contact_id: str,
     admin: str = Depends(get_current_admin)
 ):
-    try:
-        if not ObjectId.is_valid(contact_id):
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid contact ID"
-            )
 
+    if not ObjectId.is_valid(contact_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid contact ID"
+        )
+
+    try:
         result = contacts_collection.delete_one(
             {"_id": ObjectId(contact_id)}
         )
@@ -259,22 +323,27 @@ def delete_contact(
         }
 
     except PyMongoError:
+        logger.exception("ADMIN DASHBOARD DELETE ERROR")
+
         raise HTTPException(
             status_code=500,
-            detail="Unable to delete contact"
+            detail="Unable to delete contact."
         )
+
+
+# --------------------------------------------------
+# ADMIN LOGIN
+# --------------------------------------------------
 
 @app.post("/login")
 def login(data: LoginRequest):
 
-    # Verify admin username
     if data.username != ADMIN_USERNAME:
         raise HTTPException(
             status_code=401,
             detail="Invalid username or password"
         )
 
-    # Verify admin password
     if not password_hasher.verify(
         data.password,
         ADMIN_PASSWORD_HASH
@@ -284,16 +353,15 @@ def login(data: LoginRequest):
             detail="Invalid username or password"
         )
 
-    # Create token expiration time
-    expiration_time = datetime.now(timezone.utc) + timedelta(minutes=30)
+    expiration_time = (
+        datetime.now(timezone.utc) + timedelta(minutes=30)
+    )
 
-    # Create JWT payload
     payload = {
         "sub": ADMIN_USERNAME,
         "exp": expiration_time
     }
 
-    # Generate signed JWT token
     access_token = jwt.encode(
         payload,
         SECRET_KEY,
