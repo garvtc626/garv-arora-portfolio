@@ -18,17 +18,11 @@ from pydantic import BaseModel, EmailStr, Field
 from pwdlib import PasswordHash
 
 
-# --------------------------------------------------
-# LOGGING
-# --------------------------------------------------
-
+# Logging configuration
 logger = logging.getLogger("uvicorn.error")
 
 
-# --------------------------------------------------
-# LOAD ENVIRONMENT VARIABLES
-# --------------------------------------------------
-
+# Load environment variables
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_PATH = os.path.join(BASE_DIR, ".env")
 
@@ -39,10 +33,7 @@ load_dotenv(ENV_PATH, override=True)
 from database import contacts_collection
 
 
-# --------------------------------------------------
-# AUTHENTICATION CONFIGURATION
-# --------------------------------------------------
-
+# Authentication configuration
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
 ADMIN_PASSWORD_HASH = os.getenv("ADMIN_PASSWORD_HASH")
 SECRET_KEY = os.getenv("SECRET_KEY")
@@ -50,18 +41,15 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 if not ADMIN_USERNAME or not ADMIN_PASSWORD_HASH or not SECRET_KEY:
     raise ValueError("Authentication settings are missing from .env")
 
-
 password_hasher = PasswordHash.recommended()
 security = HTTPBearer(auto_error=False)
 
 
-# --------------------------------------------------
-# FASTAPI APPLICATION
-# --------------------------------------------------
-
+# FastAPI application
 app = FastAPI()
 
 
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -75,10 +63,7 @@ app.add_middleware(
 )
 
 
-# --------------------------------------------------
-# PYDANTIC MODELS
-# --------------------------------------------------
-
+# Request models
 class ContactMessage(BaseModel):
     name: str = Field(min_length=2, max_length=50)
     email: EmailStr
@@ -91,14 +76,10 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1)
 
 
-# --------------------------------------------------
-# ADMIN AUTHENTICATION
-# --------------------------------------------------
-
+# Admin authentication
 def get_current_admin(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
-
     if credentials is None:
         raise HTTPException(
             status_code=401,
@@ -133,10 +114,7 @@ def get_current_admin(
         )
 
 
-# --------------------------------------------------
-# HOME ROUTE
-# --------------------------------------------------
-
+# Home endpoint
 @app.get("/")
 def home():
     return {
@@ -146,10 +124,7 @@ def home():
     }
 
 
-# --------------------------------------------------
-# ABOUT ROUTE
-# --------------------------------------------------
-
+# About endpoint
 @app.get("/about")
 def about():
     return {
@@ -160,10 +135,7 @@ def about():
     }
 
 
-# --------------------------------------------------
-# CONTACT FORM SUBMISSION
-# --------------------------------------------------
-
+# Contact form submission
 @app.post("/contact", status_code=status.HTTP_201_CREATED)
 def receive_contact(data: ContactMessage):
 
@@ -179,7 +151,7 @@ def receive_contact(data: ContactMessage):
         result = contacts_collection.insert_one(contact)
 
         logger.info(
-            "Contact message successfully saved. ID: %s",
+            "Contact message saved successfully: %s",
             result.inserted_id
         )
 
@@ -189,8 +161,8 @@ def receive_contact(data: ContactMessage):
             "id": str(result.inserted_id)
         }
 
-    except PyMongoError:
-        logger.exception("CONTACT FORM DATABASE ERROR")
+    except Exception:
+        logger.exception("MongoDB contact insertion failed")
 
         raise HTTPException(
             status_code=500,
@@ -198,10 +170,7 @@ def receive_contact(data: ContactMessage):
         )
 
 
-# --------------------------------------------------
-# GET ALL CONTACT MESSAGES
-# --------------------------------------------------
-
+# Retrieve contact messages (Admin only)
 @app.get("/contacts")
 def get_contacts(
     admin: str = Depends(get_current_admin)
@@ -230,8 +199,8 @@ def get_contacts(
             "contacts": result
         }
 
-    except PyMongoError:
-        logger.exception("ADMIN DASHBOARD RETRIEVAL ERROR")
+    except Exception:
+        logger.exception("MongoDB dashboard retrieval failed")
 
         raise HTTPException(
             status_code=500,
@@ -239,10 +208,7 @@ def get_contacts(
         )
 
 
-# --------------------------------------------------
-# UPDATE CONTACT MESSAGE
-# --------------------------------------------------
-
+# Update contact message (Admin only)
 @app.put("/contacts/{contact_id}")
 def update_contact(
     contact_id: str,
@@ -282,7 +248,7 @@ def update_contact(
         }
 
     except PyMongoError:
-        logger.exception("ADMIN DASHBOARD UPDATE ERROR")
+        logger.exception("MongoDB contact update failed")
 
         raise HTTPException(
             status_code=500,
@@ -290,10 +256,7 @@ def update_contact(
         )
 
 
-# --------------------------------------------------
-# DELETE CONTACT MESSAGE
-# --------------------------------------------------
-
+# Delete contact message (Admin only)
 @app.delete("/contacts/{contact_id}")
 def delete_contact(
     contact_id: str,
@@ -323,7 +286,7 @@ def delete_contact(
         }
 
     except PyMongoError:
-        logger.exception("ADMIN DASHBOARD DELETE ERROR")
+        logger.exception("MongoDB contact deletion failed")
 
         raise HTTPException(
             status_code=500,
@@ -331,10 +294,7 @@ def delete_contact(
         )
 
 
-# --------------------------------------------------
-# ADMIN LOGIN
-# --------------------------------------------------
-
+# Admin login
 @app.post("/login")
 def login(data: LoginRequest):
 
@@ -353,9 +313,7 @@ def login(data: LoginRequest):
             detail="Invalid username or password"
         )
 
-    expiration_time = (
-        datetime.now(timezone.utc) + timedelta(minutes=30)
-    )
+    expiration_time = datetime.now(timezone.utc) + timedelta(minutes=30)
 
     payload = {
         "sub": ADMIN_USERNAME,
