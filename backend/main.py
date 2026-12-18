@@ -15,7 +15,9 @@ from bson import ObjectId
 
 from pydantic import BaseModel, EmailStr, Field
 from pwdlib import PasswordHash
+import logging
 
+logger = logging.getLogger("uvicorn.error")
 
 # Load environment variables FIRST
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -177,12 +179,13 @@ def get_contacts(
             "contacts": result
         }
 
-    except PyMongoError:
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to retrieve contact messages."
-        )
+    except PyMongoError as e:
+      logger.exception("MongoDB contact submission failed: %s", e)
 
+    raise HTTPException(
+        status_code=500,
+        detail="Unable to save your message. Please try again later."
+    )
 @app.put("/contacts/{contact_id}")
 def update_contact(
     contact_id: str,
@@ -221,11 +224,13 @@ def update_contact(
             "message": "Contact updated successfully!"
         }
 
-    except PyMongoError:
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to update contact"
-        )
+    except PyMongoError as e:
+     logger.exception("MongoDB dashboard retrieval failed: %s", e)
+
+    raise HTTPException(
+        status_code=500,
+        detail="Unable to retrieve contact messages."
+    )
 @app.delete("/contacts/{contact_id}")
 def delete_contact(
     contact_id: str,
